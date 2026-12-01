@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘 맑음 | 내 옷장 & 날씨 맞춤 데일리 룩북</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Playfair Display Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            cream: '#FAF9F6',
+            sand: '#F2EFE9',
+            oat: '#E6E1D6',
+            charcoal: '#1F2024',
+            slatewarm: '#6E6D68',
+            skysoft: '#EAF3FA',
+            sunsoft: '#FFF6E5',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #93C5FD 0%, #A7F3D0 35%, #FDE68A 70%, #FCA5A5 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background-color: #1F2024;
+      border: 3px solid #FFFFFF;
+      height: 20px;
+      width: 20px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #93C5FD 0%, #A7F3D0 35%, #FDE68A 70%, #FCA5A5 100%);
+    }
+    input[type="range"]::-moz-range-thumb {
+      background-color: #1F2024;
+      border: 3px solid #FFFFFF;
+      height: 20px;
+      width: 20px;
+      border-radius: 9999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .fade-slide-in {
+      animation: fadeSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased selection:bg-amber-200/60 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- Top Editorial Header -->
+  <header class="w-full border-b border-oat/80 bg-cream/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-200 via-amber-100 to-sky-100 border border-amber-300/60 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.5" fill="#FDE68A" />
+            <path stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2">
+            <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-charcoal">오늘 맑음</h1>
+            <span class="hidden md:inline-block font-serif italic text-xs text-slatewarm tracking-wide">Today Sunny Lookbook</span>
+          </div>
+          <p class="hidden sm:block text-xs text-slatewarm">내 옷장 기본템과 날씨를 연결하는 현실 맞춤 코디 큐레이터</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="header-date" class="hidden lg:inline-block text-xs font-medium text-slatewarm bg-sand px-3 py-1.5 rounded-full"></span>
+        
+        <!-- 3. My Closet Setup Button -->
+        <button id="open-closet-btn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-xs sm:text-sm font-semibold text-amber-900 shadow-2xs transition active:scale-95">
+          <span>🧥</span>
+          <span>내 옷장 설정</span>
+          <span id="closet-count-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-600 text-white">0</span>
+        </button>
+
+        <!-- Saved Looks Button -->
+        <button id="open-saved-btn" type="button" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-white border border-oat hover:border-charcoal/30 text-xs sm:text-sm font-medium text-charcoal shadow-2xs transition active:scale-95">
+          <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          <span class="hidden sm:inline">저장된 룩</span>
+          <span id="saved-count-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-charcoal text-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- Left Column: Condition Controls (5 cols on lg) -->
+      <section class="lg:col-span-5 bg-white rounded-3xl border border-oat/90 p-5 sm:p-7 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
+        
+        <!-- 1. Temperature Control -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <label for="temp-slider" class="text-xs font-semibold uppercase tracking-wider text-slatewarm flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sand text-charcoal inline-flex items-center justify-center text-[11px] font-bold">1</span>
+              오늘의 기온
+            </label>
+            <span id="temp-zone-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/70">
+              선선한 간절기
+            </span>
+          </div>
+
+          <div class="bg-cream rounded-2xl p-4 border border-oat/70">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-baseline gap-1">
+                <input id="temp-number" type="number" min="-15" max="38" value="16" aria-label="기온 직접 입력"
+                  class="w-16 text-3xl sm:text-4xl font-bold bg-transparent text-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal/20 rounded-lg px-1 -ml-1" />
+                <span class="text-xl font-semibold text-slatewarm">°C</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="temp-dec" aria-label="기온 1도 내리기" class="w-9 h-9 rounded-full bg-white border border-oat hover:bg-sand flex items-center justify-center text-charcoal font-bold shadow-sm transition active:scale-90">−</button>
+                <button type="button" id="temp-inc" aria-label="기온 1도 올리기" class="w-9 h-9 rounded-full bg-white border border-oat hover:bg-sand flex items-center justify-center text-charcoal font-bold shadow-sm transition active:scale-90">+</button>
+              </div>
+            </div>
+
+            <input id="temp-slider" type="range" min="-15" max="38" value="16" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slatewarm mt-2 font-medium">
+              <span>-15° 한파</span>
+              <span>5° 쌀쌀</span>
+              <span>18° 포근</span>
+              <span>28°+ 한여름</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Weather Condition Selector -->
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slatewarm flex items-center gap-1.5 mb-3">
+            <span class="w-5 h-5 rounded-full bg-sand text-charcoal inline-flex items-center justify-center text-[11px] font-bold">2</span>
+            날씨 상태
+          </span>
+          <div id="weather-grid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- 3. Daily Schedule / Occasion Chips -->
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slatewarm flex items-center gap-1.5 mb-3">
+            <span class="w-5 h-5 rounded-full bg-sand text-charcoal inline-flex items-center justify-center text-[11px] font-bold">3</span>
+            오늘의 주요 일정
+          </span>
+          <div id="schedule-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- My Closet Quick Status Banner -->
+        <div class="rounded-2xl bg-sand/70 border border-oat p-3.5 flex items-center justify-between gap-2">
+          <div class="text-xs">
+            <p class="font-bold text-charcoal flex items-center gap-1.5">
+              <span>🧥 내 옷장 연동 모드</span>
+              <span id="closet-active-pill" class="px-2 py-0.5 rounded-full bg-white border border-oat text-[10px] font-semibold text-slatewarm">기본템 미선택</span>
+            </p>
+            <p class="text-[11px] text-slatewarm mt-0.5">보유한 기본템을 등록하면 맞춤 조합을 우선 추천해요.</p>
+          </div>
+          <button type="button" id="inline-closet-btn" class="shrink-0 px-3 py-1.5 rounded-xl bg-white hover:bg-cream border border-oat text-xs font-semibold text-charcoal shadow-2xs transition">
+            설정하기
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+          <button id="shuffle-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-sand hover:bg-oat/80 text-charcoal font-semibold text-sm transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>전체 조합 새로고침</span>
+          </button>
+          <button id="save-look-btn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-charcoal hover:bg-neutral-800 text-white font-semibold text-sm shadow-sm transition active:scale-[0.98]">
+            <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span>오늘의 룩 저장하기</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Editorial Lookbook Recommendation (7 cols on lg) -->
+      <section class="lg:col-span-7 space-y-5">
+        
+        <div id="lookbook-card" class="bg-white rounded-3xl border border-oat/90 overflow-hidden shadow-[0_12px_40px_rgb(0,0,0,0.04)] fade-slide-in">
+          
+          <!-- Dynamic Mood Header -->
+          <div id="mood-banner" class="px-6 py-6 sm:px-8 sm:py-7 bg-gradient-to-br from-sunsoft via-cream to-skysoft border-b border-oat/70 transition-colors duration-500">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-oat text-xs font-medium text-charcoal shadow-2xs">
+                  <span id="summary-weather-icon">☀️</span>
+                  <span id="summary-temp-text">16°C · 맑음</span>
+                  <span class="text-oat">|</span>
+                  <span id="summary-schedule-text" class="font-semibold text-amber-800">데이트</span>
+                </div>
+
+                <!-- 3. Closet Match Rate Badge -->
+                <div id="closet-match-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+                  <span>✔ 내 옷장 매칭 0/3</span>
+                </div>
+              </div>
+
+              <span class="font-serif italic text-xs text-slatewarm">Mix & Match Look</span>
+            </div>
+
+            <h2 id="look-title" class="text-xl sm:text-2xl font-bold tracking-tight text-charcoal leading-snug">
+              트렌치 코트 & 스트라이프 셔츠 클래식 룩
+            </h2>
+            <p id="look-subtitle" class="mt-1.5 text-sm text-slatewarm leading-relaxed">
+              화창한 햇살 아래, 가볍게 걸칠 수 있는 아우터와 단정한 실루엣으로 감각적인 하루를 완성해 보세요.
+            </p>
+
+            <!-- Color Palette Swatches -->
+            <div class="mt-4 pt-3.5 border-t border-charcoal/5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slatewarm">오늘의 컬러 팔레트</span>
+              <div id="palette-swatches" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+          </div>
+
+          <!-- 3-Piece Outfit Breakdown (Outer, Top, Bottom) with Individual Swap, Lock, Substitute Tips & Shopping Links -->
+          <div class="p-5 sm:p-8 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-widest text-slatewarm">MIX & MATCH · 부위별 개별 코디</h3>
+              <span class="text-[11px] text-slatewarm bg-sand px-2.5 py-1 rounded-full">카드를 클릭하면 해당 부위만 개별 교체돼요 ↻</span>
+            </div>
+
+            <div id="outfit-items-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Outer, Top, Bottom cards populated via JS -->
+            </div>
+
+            <!-- Styling Tips & Accessories Box -->
+            <div class="mt-5 rounded-2xl bg-cream border border-oat/80 p-5 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs">✦</span>
+                <h4 class="text-sm font-bold text-charcoal">에디터 스타일링 & 소품 팁</h4>
+              </div>
+              <p id="styling-tip-text" class="text-sm text-charcoal/85 leading-relaxed"></p>
+              <div id="accessory-tags" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- 3. My Closet Settings Modal -->
+  <div id="closet-modal" class="fixed inset-0 z-50 hidden">
+    <div id="closet-backdrop" class="absolute inset-0 bg-charcoal/45 backdrop-blur-xs transition-opacity"></div>
+    <div class="absolute inset-x-4 top-1/2 -translate-y-1/2 max-w-2xl mx-auto bg-cream rounded-3xl shadow-2xl border border-oat overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-6 py-5 bg-white border-b border-oat flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🧥</span>
+            <h3 class="text-lg font-bold text-charcoal">내 옷장(My Closet) 기본템 설정</h3>
+          </div>
+          <p class="text-xs text-slatewarm mt-0.5">가지고 계신 기본 아이템을 선택하면, 해당 옷을 활용한 코디를 우선 추천해 드려요.</p>
+        </div>
+        <button id="close-closet-btn" type="button" aria-label="닫기" class="w-9 h-9 rounded-full bg-sand hover:bg-oat flex items-center justify-center text-charcoal transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="closet-options-container" class="flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Populated by JS: Outer, Top, Bottom keyword chips -->
+      </div>
+
+      <div class="px-6 py-4 bg-white border-t border-oat flex items-center justify-between gap-3">
+        <button id="reset-closet-btn" type="button" class="text-xs font-medium text-slatewarm hover:text-rose-600 underline underline-offset-4">
+          선택 초기화
+        </button>
+        <button id="apply-closet-btn" type="button" class="px-5 py-2.5 rounded-xl bg-charcoal hover:bg-neutral-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          저장하고 맞춤 추천 보기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Looks Drawer / Modal -->
+  <div id="saved-modal" class="fixed inset-0 z-50 hidden">
+    <div id="saved-backdrop" class="absolute inset-0 bg-charcoal/40 backdrop-blur-xs transition-opacity"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream shadow-2xl border-l border-oat flex flex-col">
+      <div class="px-6 py-5 bg-white border-b border-oat flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-charcoal">저장된 오늘의 룩</h3>
+          <p class="text-xs text-slatewarm">마음에 들었던 코디 조합을 다시 확인해 보세요.</p>
+        </div>
+        <button id="close-saved-btn" type="button" aria-label="닫기" class="w-9 h-9 rounded-full bg-sand hover:bg-oat flex items-center justify-center text-charcoal transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="saved-list" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-oat/70 py-6 text-center text-xs text-slatewarm">
+    <p>오늘 맑음 (Today Sunny) · 내 옷장 기본템과 날씨를 연결하는 현실 맞춤 코디 큐레이터</p>
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. Data: Weather, Schedules, My Closet Presets, and Item Pools
+    // ==========================================
+    const WEATHERS = [
+      { id: 'sunny', name: '맑음', icon: '☀️', gradient: 'from-sunsoft via-cream to-amber-50/70' },
+      { id: 'cloudy', name: '흐림', icon: '⛅', gradient: 'from-stone-100 via-cream to-sand' },
+      { id: 'rain', name: '비', icon: '🌧️', gradient: 'from-skysoft via-slate-50 to-cream' },
+      { id: 'snow', name: '눈', icon: '❄️', gradient: 'from-blue-50 via-white to-skysoft' },
+      { id: 'windy', name: '바람', icon: '🍃', gradient: 'from-emerald-50/60 via-cream to-skysoft' }
+    ];
+
+    const SCHEDULES = [
+      { id: 'school', name: '학교 / 캠퍼스', icon: '🎒', desc: '활동성과 트렌디함' },
+      { id: 'date', name: '데이트', icon: '🌷', desc: '부드럽고 설레는 무드' },
+      { id: 'interview', name: '면접 / 발표', icon: '💼', desc: '단정하고 신뢰감 있는 핏' },
+      { id: 'office', name: '출근 / 오피스', icon: '☕', desc: '세련된 비즈니스 캐주얼' },
+      { id: 'cafe', name: '카페 / 나들이', icon: '🥐', desc: '감성적이고 편안한 룩' },
+      { id: 'workout', name: '운동 / 산책', icon: '👟', desc: '가볍고 쾌적한 애슬레저' }
+    ];
+
+    // My Closet Preset Items (3. 내 옷장 기본템 키워드)
+    const CLOSET_PRESETS = {
+      outer: [
+        { id: 'short_padding', label: '숏패딩', keywords: ['패딩', '구스다운', '푸퍼'] },
+        { id: 'wool_coat', label: '울 코트 / 더플코트', keywords: ['코트', '더플', '핸드메이드', '발마칸'] },
+        { id: 'mustang_fleece', label: '무스탕 / 플리스', keywords: ['무스탕', '플리스', '시어링'] },
+        { id: 'trench_coat', label: '트렌치 코트', keywords: ['트렌치'] },
+        { id: 'blazer', label: '블레이저 / 자켓', keywords: ['블레이저', '자켓', '트위드', '셋업'] },
+        { id: 'cardigan', label: '니트 가디건', keywords: ['가디건'] },
+        { id: 'windbreaker', label: '바람막이 / 바시티', keywords: ['바람막이', '윈드브레이커', '바시티', '집업'] },
+        { id: 'linen_shirt_outer', label: '얇은 린넨 셔츠', keywords: ['린넨 셔츠', '워크 자켓', '생략'] }
+      ],
+      top: [
+        { id: 'white_shirt', label: '화이트 셔츠 / 블라우스', keywords: ['화이트', '셔츠', '블라우스', '옥스포드'] },
+        { id: 'stripe_top', label: '스트라이프 티 / 셔츠', keywords: ['스트라이프'] },
+        { id: 'knit_sweater', label: '라운드 / 케이블 니트', keywords: ['니트', '스웨터'] },
+        { id: 'turtleneck', label: '터틀넥 / 모크넥', keywords: ['터틀넥', '모크넥'] },
+        { id: 'hoodie_sweat', label: '후드티 / 맨투맨', keywords: ['후드', '스웨트셔츠', '맨투맨'] },
+        { id: 'basic_tee', label: '무지 반팔 / 긴팔 티', keywords: ['반팔 티', '롱슬리브', '쿨코튼', '피케'] },
+        { id: 'sleeveless_linen', label: '린넨 셔츠 / 슬리브리스', keywords: ['린넨', '슬리브리스', '시어서커', '인견'] }
+      ],
+      bottom: [
+        { id: 'black_slacks', label: '블랙 / 차콜 슬랙스', keywords: ['블랙', '차콜', '슬랙스', '정장'] },
+        { id: 'beige_slacks', label: '베이지 / 아이보리 슬랙스', keywords: ['베이지', '아이보리', '핀턱', '쿨울'] },
+        { id: 'blue_jeans', label: '청바지 (데님 진)', keywords: ['데님', '진', '청'] },
+        { id: 'cotton_chino', label: '면바지 / 치노 팬츠', keywords: ['치노', '코튼'] },
+        { id: 'corduroy', label: '코듀로이 팬츠', keywords: ['코듀로이'] },
+        { id: 'long_skirt', label: '롱 스커트', keywords: ['스커트'] },
+        { id: 'jogger_leggings', label: '조거 팬츠 / 레깅스', keywords: ['조거', '레깅스', '트레이닝'] },
+        { id: 'shorts', label: '반바지 / 버뮤다 쇼츠', keywords: ['쇼츠', '버뮤다', '반바지'] }
+      ]
+    };
+
+    // Modular Item Pools by Temperature Band (for Independent Mix & Match)
+    // Each item includes: name, detail, color, colorName, substitute (2. 대체 아이템 한 줄 가이드), schedules (preferred), searchKeyword
+    const ITEM_POOLS = {
+      freezing: {
+        outer: [
+          { name: '매트 블랙 덕다운 숏패딩', detail: '목까지 감싸는 하이넥 보온 패딩', color: '#27272A', colorName: '차콜 블랙', substitute: '롱패딩이나 두툼한 푸퍼 자켓으로 대체 가능', schedules: ['school', 'cafe', 'workout'], search: '블랙 숏패딩' },
+          { name: '네이비 울 더플 코트', detail: '토글 버튼이 포인트인 클래식 코트', color: '#1E293B', colorName: '딥 네이비', substitute: '일반 싱글 울 코트나 피코트로 대체 가능', schedules: ['school', 'date', 'cafe'], search: '네이비 더플코트' },
+          { name: '크림 시어링 무스탕 자켓', detail: '에코 퍼 안감으로 포근한 겨울 아우터', color: '#F5EFE6', colorName: '크림 베이지', substitute: '밝은 톤 숏패딩이나 보아 플리스로 대체 가능', schedules: ['date', 'cafe', 'school'], search: '크림 무스탕' },
+          { name: '차콜 핸드메이드 울 롱코트', detail: '깔끔한 테일러드 카라의 보온 롱코트', color: '#33363B', colorName: '다크 차콜', substitute: '블랙이나 네이비 싱글 코트로 대체 가능', schedules: ['interview', 'office', 'date'], search: '차콜 울 롱코트' },
+          { name: '카멜 벨티드 울 코트', detail: '우아하고 세련된 분위기의 이중지 코트', color: '#B08968', colorName: '클래식 카멜', substitute: '베이지·브라운 계열 롱코트로 대체 가능', schedules: ['office', 'date', 'interview'], search: '카멜 울 코트' },
+          { name: '아이보리 방풍 플리스 자켓', detail: '가볍고 따뜻하게 걸치기 좋은 부클 자켓', color: '#F3EFEA', colorName: '밀크 아이보리', substitute: '경량 패딩이나 후드 집업+패딩조끼로 대체 가능', schedules: ['cafe', 'school', 'workout'], search: '아이보리 플리스 자켓' }
+        ],
+        top: [
+          { name: '오트밀 기모 헤비 후드티', detail: '포근한 기모 안감의 여유로운 핏', color: '#E7E2D8', colorName: '오트밀', substitute: '그레이/아이보리 맨투맨으로 대체 가능', schedules: ['school', 'cafe', 'workout'], search: '오트밀 기모 후드티' },
+          { name: '아이보리 케이블 라운드 니트', detail: '도톰한 꽈배기 짜임의 겨울 스웨터', color: '#FAF8F5', colorName: '아이보리', substitute: '일반 라운드넥 울 니트나 가디건으로 대체 가능', schedules: ['school', 'date', 'cafe', 'office'], search: '아이보리 케이블 니트' },
+          { name: '모카 캐시미어 터틀넥 니트', detail: '목선을 따뜻하게 감싸는 파인 니트', color: '#8C7A6B', colorName: '모카 브라운', substitute: '블랙이나 크림 목폴라 티셔츠로 대체 가능', schedules: ['date', 'office', 'interview'], search: '모카 터틀넥 니트' },
+          { name: '화이트 셔츠 & 울 니트 베스트', detail: '단정하고 보온성 좋은 레이어드 탑', color: '#FFFFFF', colorName: '퓨어 화이트', substitute: '흰 셔츠 위에 라운드 니트 레이어드로 대체 가능', schedules: ['interview', 'office', 'school'], search: '니트 베스트 셔츠 레이어드' },
+          { name: '하프집업 기모 기능성 스웨트', detail: '활동성과 보온성을 겸비한 데일리 탑', color: '#CBD5E1', colorName: '아이스 그레이', substitute: '기모 맨투맨이나 플리스 풀오버로 대체 가능', schedules: ['workout', 'school', 'cafe'], search: '하프집업 기모 맨투맨' }
+        ],
+        bottom: [
+          { name: '웜 브라운 와이드 코듀로이 팬츠', detail: '두툼한 골지 텍스처의 겨울 팬츠', color: '#57534E', colorName: '웜 브라운', substitute: '기모 면바지나 어두운 울 슬랙스로 대체 가능', schedules: ['school', 'cafe', 'date'], search: '브라운 코듀로이 팬츠' },
+          { name: '기모 안감 생지 스트레이트 진', detail: '탄탄한 핏과 보온성을 갖춘 겨울 데님', color: '#2B3A55', colorName: '인디고 데님', substitute: '일반 중청/진청 청바지 + 히트텍으로 대체 가능', schedules: ['school', 'date', 'cafe'], search: '기모 생지 데님' },
+          { name: '다크 네이비 울 테이퍼드 슬랙스', detail: '구김이 적고 깔끔하게 떨어지는 정장 팬츠', color: '#1F242D', colorName: '미드나잇 네이비', substitute: '블랙 또는 차콜 기본 슬랙스로 대체 가능', schedules: ['interview', 'office', 'date'], search: '네이비 울 슬랙스' },
+          { name: '울 혼방 플리츠 롱 스커트 (또는 와이드 슬랙스)', detail: '우아한 실루엣의 겨울 하의', color: '#3F3D3A', colorName: '다크 토프', substitute: '검정 롱스커트나 크림 와이드 팬츠로 대체 가능', schedules: ['date', 'office', 'cafe'], search: '울 플리츠 롱스커트' },
+          { name: '기모 방풍 트레이닝 조거 팬츠', detail: '찬 바람을 막아주는 액티브 팬츠', color: '#1E293B', colorName: '다크 슬레이트', substitute: '기모 스웨트 팬츠나 레깅스로 대체 가능', schedules: ['workout', 'school'], search: '기모 조거 팬츠' }
+        ]
+      },
+
+      chilly: {
+        outer: [
+          { name: '베이지 개버딘 트렌치 코트', detail: '간절기 바람을 막아주는 클래식 롱 코트', color: '#D5C3AA', colorName: '샌드 베이지', substitute: '맥코트나 얇은 싱글 롱코트로 대체 가능', schedules: ['office', 'date', 'cafe'], search: '베이지 트렌치코트' },
+          { name: '다크 네이비 테일러드 블레이저', detail: '어깨 라인이 단정하게 잡힌 울 블레이저', color: '#1E293B', colorName: '클래식 네이비', substitute: '블랙·차콜 기본 자켓으로 대체 가능', schedules: ['interview', 'office', 'date'], search: '네이비 싱글 블레이저' },
+          { name: '아이보리 골드버튼 트위드 자켓', detail: '얼굴빛을 화사하게 밝혀주는 크롭 자켓', color: '#F6F3EC', colorName: '펄 아이보리', substitute: '밝은 톤 노카라 자켓이나 가디건으로 대체 가능', schedules: ['date', 'office', 'cafe'], search: '아이보리 트위드 자켓' },
+          { name: '울 바시티 스타디움 블루종', detail: '경쾌하고 활동적인 캠퍼스 아우터', color: '#2F4858', colorName: '포레스트 네이비', substitute: '항공점퍼(MA-1)나 데님 자켓으로 대체 가능', schedules: ['school', 'cafe'], search: '바시티 자켓' },
+          { name: '카멜 스웨이드 트러커 자켓', detail: '부드러운 질감이 매력적인 간절기 자켓', color: '#B68D6A', colorName: '웜 카멜', substitute: '코튼 워크 자켓이나 레더 자켓으로 대체 가능', schedules: ['cafe', 'date', 'school'], search: '카멜 스웨이드 자켓' },
+          { name: '세이지 민트 경량 바람막이', detail: '생활 방수와 방풍 기능을 갖춘 아우터', color: '#A7C4BC', colorName: '세이지 민트', substitute: '블랙·네이비 윈드브레이커나 아노락으로 대체 가능', schedules: ['workout', 'school'], search: '바람막이 자켓' }
+        ],
+        top: [
+          { name: '스카이블루 스트라이프 코튼 셔츠', detail: '산뜻하고 지적인 분위기의 버튼다운 셔츠', color: '#BFD7EA', colorName: '스카이 블루', substitute: '기본 화이트 셔츠나 옥스포드 셔츠로 대체 가능', schedules: ['office', 'school', 'cafe'], search: '스카이블루 스트라이프 셔츠' },
+          { name: '아이보리 파인 모크넥 니트', detail: '자켓 안에 입기 좋은 깔끔한 반목 니트', color: '#FAF8F5', colorName: '아이보리', substitute: '화이트 라운드 티셔츠나 얇은 니트로 대체 가능', schedules: ['interview', 'office', 'date'], search: '아이보리 모크넥 니트' },
+          { name: '그레이 멜란지 후드 집업', detail: '아우터 안에 레이어드하기 좋은 데일리 탑', color: '#9CA3AF', colorName: '헤더 그레이', substitute: '기본 맨투맨이나 후드티로 대체 가능', schedules: ['school', 'cafe', 'workout'], search: '그레이 후드집업' },
+          { name: '블러쉬 핑크 골지 슬림 니트', detail: '은은한 생기를 더하는 소프트 이너 탑', color: '#EED6D3', colorName: '블러쉬 핑크', substitute: '크림이나 베이지 얇은 니트로 대체 가능', schedules: ['date', 'cafe'], search: '핑크 골지 니트' },
+          { name: '화이트 기능성 롱슬리브 티셔츠', detail: '통기성과 신축성이 뛰어난 긴팔 티', color: '#F8FAFC', colorName: '스노우 화이트', substitute: '얇은 면 긴팔 티셔츠로 대체 가능', schedules: ['workout', 'school'], search: '기능성 긴팔 티셔츠' }
+        ],
+        bottom: [
+          { name: '블랙 세미와이드 슬랙스', detail: '어디에나 단정하게 어울리는 만능 팬츠', color: '#222222', colorName: '잉크 블랙', substitute: '검정 일자 슬랙스나 어두운 면바지로 대체 가능', schedules: ['interview', 'office', 'date'], search: '블랙 세미와이드 슬랙스' },
+          { name: '미드 블루 스트레이트 데님 진', detail: '가장 활용도 높은 내추럴 워싱 청바지', color: '#526D82', colorName: '빈티지 블루', substitute: '가지고 계신 기본 청바지로 대체 가능', schedules: ['school', 'date', 'cafe'], search: '중청 스트레이트 데님' },
+          { name: '올리브 카키 코튼 치노 팬츠', detail: '캐주얼하면서도 차분한 얼씨 톤 팬츠', color: '#6B705C', colorName: '올리브 카키', substitute: '베이지 면바지나 와이드 슬랙스로 대체 가능', schedules: ['cafe', 'school', 'office'], search: '올리브 치노 팬츠' },
+          { name: '차콜 센터프레스 정장 슬랙스', detail: '주름 라인이 선명해 다리가 길어 보이는 핏', color: '#374151', colorName: '차콜 그레이', substitute: '네이비 또는 블랙 기본 슬랙스로 대체 가능', schedules: ['interview', 'office'], search: '차콜 정장 슬랙스' },
+          { name: '차콜 테크니컬 조거 팬츠', detail: '가볍고 움직임이 편한 애슬레저 하의', color: '#334155', colorName: '차콜 슬레이트', substitute: '블랙 트레이닝 팬츠나 레깅스로 대체 가능', schedules: ['workout'], search: '테크니컬 조거 팬츠' }
+        ]
+      },
+
+      mild: {
+        outer: [
+          { name: '버터 크림 케이블 니트 가디건', detail: '화사하고 포근한 간절기 대표 아우터', color: '#F3E5AB', colorName: '버터 크림', substitute: '아이보리·베이지·네이비 가디건으로 대체 가능', schedules: ['school', 'date', 'cafe'], search: '크림 케이블 가디건' },
+          { name: '샌드 베이지 린넨 블렌드 자켓', detail: '가볍고 세련된 실루엣의 봄·가을 자켓', color: '#DFD3C3', colorName: '샌드 베이지', substitute: '일반 베이지·그레이 블레이저로 대체 가능', schedules: ['office', 'interview', 'date'], search: '베이지 린넨 자켓' },
+          { name: '프렌치 네이비 코튼 워크 자켓', detail: '셔츠처럼 가볍게 툭 걸치는 캐주얼 아우터', color: '#2B3A4A', colorName: '프렌치 네이비', substitute: '데님 자켓이나 셔츠형 아우터로 대체 가능', schedules: ['cafe', 'school'], search: '네이비 워크 자켓' },
+          { name: '도브 그레이 싱글 테일러드 자켓', detail: '차분하고 깔끔한 인상을 주는 포멀 자켓', color: '#CBD5E1', colorName: '도브 그레이', substitute: '네이비 또는 블랙 블레이저로 대체 가능', schedules: ['interview', 'office'], search: '라이트그레이 싱글 자켓' },
+          { name: '미스트 라벤더 슬림 집업 자켓', detail: '산책과 러닝에 어울리는 경량 스트레치 탑', color: '#C8C6D7', colorName: '미스트 라벤더', substitute: '얇은 바람막이나 후드 집업으로 대체 가능', schedules: ['workout'], search: '슬림 집업 자켓' }
+        ],
+        top: [
+          { name: '화이트 옥스포드 버튼다운 셔츠', detail: '단독으로도, 레이어드로도 완벽한 기본 셔츠', color: '#FFFFFF', colorName: '퓨어 화이트', substitute: '가지고 계신 흰 셔츠나 블라우스로 대체 가능', schedules: ['school', 'interview', 'office', 'date'], search: '화이트 옥스포드 셔츠' },
+          { name: '마린 네이비 스트라이프 보트넥 티', detail: '탄탄한 코튼 소재의 프렌치 캐주얼 탑', color: '#F5F5F0', colorName: '스트라이프', substitute: '단색 무지 긴팔 티셔츠로 대체 가능', schedules: ['cafe', 'school', 'date'], search: '마린 스트라이프 긴팔티' },
+          { name: '실크 크림 라운드넥 블라우스', detail: '은은한 광택과 부드러운 드레이프의 상의', color: '#FAF6F0', colorName: '실크 크림', substitute: '화이트 셔츠나 파인 반팔 니트로 대체 가능', schedules: ['date', 'interview', 'office'], search: '크림 라운드 블라우스' },
+          { name: '딥 네이비 파인 니트 탑', detail: '베이지·아이보리 하의와 잘 어울리는 지적인 니트', color: '#243447', colorName: '딥 네이비', substitute: '블랙이나 차콜 얇은 니트로 대체 가능', schedules: ['office', 'interview'], search: '네이비 파인 니트' },
+          { name: '화이트 크루넥 기능성 티셔츠', detail: '땀이 빠르게 마르는 쾌적한 쿨링 티셔츠', color: '#FFFFFF', colorName: '화이트', substitute: '가벼운 면 반팔 티셔츠로 대체 가능', schedules: ['workout', 'school'], search: '기능성 반팔 티셔츠' }
+        ],
+        bottom: [
+          { name: '라이트 블루 스트레이트 데님 진', detail: '경쾌한 봄·가을 무드의 연청 청바지', color: '#93B5C6', colorName: '페일 데님', substitute: '기본 중청 청바지나 크림 진으로 대체 가능', schedules: ['school', 'cafe', 'date'], search: '연청 스트레이트 데님' },
+          { name: '아이보리 핀턱 와이드 슬랙스', detail: '화사하고 여유로운 실루엣의 데일리 팬츠', color: '#F7F5F0', colorName: '아이보리', substitute: '베이지 슬랙스나 밝은 면바지로 대체 가능', schedules: ['office', 'date', 'interview'], search: '아이보리 핀턱 슬랙스' },
+          { name: '카키 베이지 투턱 치노 팬츠', detail: '편안하면서도 스타일리시한 코튼 팬츠', color: '#D8CBB8', colorName: '카키 베이지', substitute: '기본 면바지나 슬랙스로 대체 가능', schedules: ['cafe', 'school', 'office'], search: '베이지 투턱 치노팬츠' },
+          { name: '라떼 브라운 롱 플레어 스커트', detail: '걸을 때마다 우아하게 흩날리는 A라인 스커트', color: '#8D7B68', colorName: '라떼 브라운', substitute: '블랙·베이지 롱스커트나 와이드 팬츠로 대체 가능', schedules: ['date', 'cafe', 'office'], search: '브라운 롱 플레어 스커트' },
+          { name: '블랙 하이웨이스트 레깅스', detail: '안정적인 착용감의 애슬레저 하의', color: '#1F2024', colorName: '매트 블랙', substitute: '조거 팬츠나 트레이닝 쇼츠로 대체 가능', schedules: ['workout'], search: '블랙 하이웨이스트 레깅스' }
+        ]
+      },
+
+      warm: {
+        outer: [
+          { name: '클린 화이트 얇은 린넨 셔츠', detail: '실내 에어컨 냉방과 자외선을 막아주는 걸침용', color: '#F9FAFB', colorName: '클린 화이트', substitute: '얇은 면 셔츠나 시스루 가디건으로 대체 가능', schedules: ['school', 'cafe', 'date'], search: '화이트 린넨 셔츠' },
+          { name: '아이보리 린넨 혼방 반팔 자켓', detail: '초여름 면접·미팅에 완벽한 경량 반팔 자켓', color: '#F5F2EB', colorName: '웜 아이보리', substitute: '얇은 긴팔 블레이저(소매 걷어 연출)로 대체 가능', schedules: ['interview', 'office'], search: '린넨 반팔 자켓' },
+          { name: '네이비 얇은 썸머 가디건', detail: '사무실이나 카페 냉방에 대비하는 베이직 아이템', color: '#233142', colorName: '네이비', substitute: '블랙·화이트 얇은 가디건으로 대체 가능', schedules: ['office', 'date', 'school'], search: '얇은 썸머 가디건' },
+          { name: '아우터 생략 (단독 스타일링)', detail: '가벼운 상의 단독으로 시원한 실루엣 완성', color: '#E2E8F0', colorName: '노 아우터', substitute: '필요 시 얇은 셔츠를 어깨에 걸쳐 연출', schedules: ['cafe', 'workout', 'school'], search: '여름 데일리룩' }
+        ],
+        top: [
+          { name: '스카이블루 코튼 피케 반팔 티', detail: '카라 디테일로 단정함과 시원함을 모두 챙긴 상의', color: '#A3C6E0', colorName: '파스텔 블루', substitute: '단정한 무지 반팔 티나 반팔 셔츠로 대체 가능', schedules: ['school', 'cafe', 'office'], search: '스카이블루 피케 반팔티' },
+          { name: '버터 옐로우 스퀘어넥 블라우스', detail: '화사하고 로맨틱한 무드의 여름 블라우스', color: '#F7E9B9', colorName: '레몬 버터', substitute: '화이트·크림 반팔 블라우스나 니트로 대체 가능', schedules: ['date', 'cafe'], search: '스퀘어넥 반팔 블라우스' },
+          { name: '화이트 실키 반팔 블라우스', detail: '자켓 안에 깔끔하게 정돈되는 쿨링 포멀 이너', color: '#FFFFFF', colorName: '퓨어 화이트', substitute: '단정한 흰 반팔 셔츠나 무지 티로 대체 가능', schedules: ['interview', 'office'], search: '화이트 반팔 블라우스' },
+          { name: '올리브 린넨 오픈카라 반팔 셔츠', detail: '자연스러운 핏과 통기성이 매력적인 여름 셔츠', color: '#8F9779', colorName: '세이지 올리브', substitute: '화이트·베이지 반팔 셔츠로 대체 가능', schedules: ['cafe', 'school', 'date'], search: '린넨 오픈카라 반팔셔츠' },
+          { name: '화이트 메쉬 벤틸레이션 반팔 티', detail: '땀이 빠르게 마르는 초경량 스포츠 탑', color: '#FFFFFF', colorName: '화이트', substitute: '가벼운 기능성 반팔 티셔츠로 대체 가능', schedules: ['workout'], search: '메쉬 러닝 반팔티' }
+        ],
+        bottom: [
+          { name: '라이트 샌드 코튼 와이드 팬츠', detail: '통기성이 뛰어나고 편안한 얇은 면 팬츠', color: '#EAE2D6', colorName: '라이트 샌드', substitute: '아이보리·베이지 슬랙스나 연청 데님으로 대체 가능', schedules: ['school', 'cafe', 'office'], search: '베이지 코튼 와이드 팬츠' },
+          { name: '퓨어 화이트 A라인 코튼 롱 스커트', detail: '시원하고 청순한 분위기의 여름 롱 스커트', color: '#FFFFFF', colorName: '퓨어 화이트', substitute: '밝은 톤 롱스커트나 와이드 슬랙스로 대체 가능', schedules: ['date', 'cafe'], search: '화이트 A라인 롱스커트' },
+          { name: '소프트 베이지 쿨울 스트레이트 슬랙스', detail: '여름용 얇은 원단으로 제작된 정장 팬츠', color: '#D6CBBF', colorName: '소프트 베이지', substitute: '블랙·네이비 얇은 슬랙스로 대체 가능', schedules: ['interview', 'office'], search: '베이지 썸머 슬랙스' },
+          { name: '쿨 차콜 린넨 라이크 와이드 팬츠', detail: '구김이 덜 가고 바람이 잘 통하는 오피스 팬츠', color: '#4B5563', colorName: '쿨 차콜', substitute: '검정 얇은 슬랙스로 대체 가능', schedules: ['office', 'interview'], search: '차콜 린넨 슬랙스' },
+          { name: '블랙 5부 러닝 쇼츠', detail: '가볍고 활동성이 뛰어난 트레이닝 반바지', color: '#1E293B', colorName: '블랙', substitute: '면 반바지나 바이커 쇼츠로 대체 가능', schedules: ['workout', 'school'], search: '블랙 러닝 쇼츠' }
+        ]
+      },
+
+      hot: {
+        outer: [
+          { name: '아우터 생략 (시원한 단독 코디)', detail: '무더위에는 통기성 좋은 상의 단독 착용 추천', color: '#E0F2FE', colorName: '노 아우터', substitute: '강한 냉방 실내 방문 시 얇은 셔츠 휴대', schedules: ['cafe', 'workout', 'school', 'date'], search: '여름 시원한 코디' },
+          { name: '화이트 얇은 린넨 가디건 (냉방용)', detail: '에어컨 바람으로부터 체온을 지키는 초경량 니트', color: '#F8FAFC', colorName: '스노우 화이트', substitute: '얇은 긴팔 린넨 셔츠로 대체 가능', schedules: ['office', 'school', 'date'], search: '얇은 린넨 가디건' },
+          { name: '라이트 베이지 쿨울 썸머 자켓', detail: '면접장 입장 직전에 걸치는 초경량 포멀 자켓', color: '#EAE4D7', colorName: '라이트 베이지', substitute: '가지고 계신 가장 얇은 블레이저로 대체 가능', schedules: ['interview', 'office'], search: '쿨울 썸머 자켓' }
+        ],
+        top: [
+          { name: '화이트 쿨코튼 오버핏 반팔 티', detail: '피부에 달라붙지 않는 접촉냉감 면 티셔츠', color: '#FFFFFF', colorName: '화이트', substitute: '가지고 계신 흰 무지 반팔 티로 대체 가능', schedules: ['school', 'cafe', 'workout'], search: '쿨코튼 무지 반팔티' },
+          { name: '시어서커 블루 스트라이프 반팔 셔츠', detail: '요철감 있는 원단으로 땀이 나도 쾌적한 셔츠', color: '#DBEAFE', colorName: '시어서커 블루', substitute: '린넨 반팔 셔츠나 밝은 반팔 티로 대체 가능', schedules: ['cafe', 'school', 'date'], search: '시어서커 반팔 셔츠' },
+          { name: '마린 네이비 인견 반팔 블라우스', detail: '찰랑거리는 촉감으로 단정하고 시원한 출근 상의', color: '#1E3A5F', colorName: '마린 네이비', substitute: '단색 반팔 셔츠나 깔끔한 반팔 니트로 대체 가능', schedules: ['office', 'interview'], search: '인견 반팔 블라우스' },
+          { name: '아쿠아 스카이 린넨 슬리브리스 탑', detail: '보는 사람까지 시원해지는 청량한 여름 탑', color: '#BAE6FD', colorName: '아쿠아 스카이', substitute: '화이트 반팔 블라우스나 티셔츠로 대체 가능', schedules: ['date', 'cafe'], search: '린넨 슬리브리스 탑' },
+          { name: '페일 블루 에어로쿨 러닝 싱글렛', detail: '열기를 빠르게 배출하는 초경량 스포츠 탑', color: '#BAE6FD', colorName: '아이스 블루', substitute: '기능성 반팔 티셔츠로 대체 가능', schedules: ['workout'], search: '에어로쿨 러닝 싱글렛' }
+        ],
+        bottom: [
+          { name: '크림 코튼 버뮤다 팬츠', detail: '무릎 기장의 단정하고 시원한 여름 반바지', color: '#F5F0E6', colorName: '크림', substitute: '베이지·블랙 반바지나 얇은 면바지로 대체 가능', schedules: ['cafe', 'school'], search: '크림 버뮤다 팬츠' },
+          { name: '아이보리 쿨링 와이드 슬랙스', detail: '다리에 붙지 않는 넉넉하고 통풍 잘되는 팬츠', color: '#FAF9F6', colorName: '아이보리', substitute: '얇은 베이지·블랙 슬랙스로 대체 가능', schedules: ['office', 'interview', 'date'], search: '아이보리 쿨링 슬랙스' },
+          { name: '퓨어 화이트 린넨 롱 스커트', detail: '바람이 잘 통하는 하늘하늘한 여름 스커트', color: '#FFFFFF', colorName: '화이트', substitute: '밝은 톤 롱스커트나 린넨 팬츠로 대체 가능', schedules: ['date', 'cafe'], search: '화이트 린넨 롱스커트' },
+          { name: '샌드 베이지 나일론 유틸리티 쇼츠', detail: '가볍고 건조가 빠른 한여름 데일리 쇼츠', color: '#DFD3C3', colorName: '샌드 베이지', substitute: '데님 쇼츠나 면 반바지로 대체 가능', schedules: ['school', 'workout', 'cafe'], search: '나일론 유틸리티 쇼츠' }
+        ]
+      }
+    };
+
+    const WEATHER_MODIFIERS = {
+      sunny: {
+        prefix: '화창한 햇살 아래',
+        tip: '자외선이 강할 수 있으니 선글라스나 가벼운 모자로 눈과 피부를 보호하고, 화사한 톤의 소품을 더해 보세요.',
+        acc: ['UV 선글라스', '캔버스/레더 백']
+      },
+      cloudy: {
+        prefix: '차분한 구름 낀 하늘에 어울리게',
+        tip: '기온이 살짝 서늘하게 느껴질 수 있으니 가방에 얇은 스카프나 여분의 이너를 챙기면 든든합니다.',
+        acc: ['쁘띠 스카프', '데일리 로퍼/스니커즈']
+      },
+      rain: {
+        prefix: '비 오는 날 눅눅함과 빗방울을 대비해',
+        tip: '바지 밑단이 젖지 않도록 기장을 신경 쓰고, 어두운 톤 하의와 방수 슈즈·장우산을 함께 매치해 보세요.',
+        acc: ['장우산', '방수 슈즈/레인부츠']
+      },
+      snow: {
+        prefix: '눈 내리는 포근한 겨울 풍경 속에서',
+        tip: '미끄러운 눈길에 대비해 접지력이 좋은 부츠나 스니커즈를 신고, 머플러·장갑으로 체온을 꼭 지키세요.',
+        acc: ['방한 부츠', '울 머플러 · 장갑']
+      },
+      windy: {
+        prefix: '바람이 불어 체감 온도가 낮아지는 날이니',
+        tip: '바람이 스며들지 않도록 여밈이 단단한 아우터를 선택하고, 흩날리는 머리를 정리할 볼캡이나 핀을 챙기세요.',
+        acc: ['코튼 볼캡/헤어핀', '목선을 감싸는 스카프']
+      }
+    };
+
+    // ==========================================
+    // 2. Application State
+    // ==========================================
+    const state = {
+      temp: 16,
+      weather: 'sunny',
+      schedule: 'date',
+      indices: { outer: 0, top: 0, bottom: 0 },
+      locks: { outer: false, top: false, bottom: false },
+      myCloset: { outer: [], top: [], bottom: [] },
+      savedLooks: []
+    };
+
+    // Load saved data from localStorage safely
+    try {
+      const savedLooks = localStorage.getItem('oneul_malgeum_looks_v2');
+      if (savedLooks) state.savedLooks = JSON.parse(savedLooks);
+      const savedCloset = localStorage.getItem('oneul_malgeum_closet_v2');
+      if (savedCloset) state.myCloset = JSON.parse(savedCloset);
+    } catch (e) {}
+
+    // ==========================================
+    // 3. Helper & Matching Logic
+    // ==========================================
+    function getTempBand(t) {
+      if (t <= 4) return { key: 'freezing', label: '한파 · 매우 추움', badgeClass: 'bg-blue-50 text-blue-800 border-blue-200' };
+      if (t <= 11) return { key: 'chilly', label: '쌀쌀한 초겨울/초봄', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' };
+      if (t <= 19) return { key: 'mild', label: '선선한 간절기', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' };
+      if (t <= 26) return { key: 'warm', label: '포근 · 초여름', badgeClass: 'bg-orange-50 text-orange-800 border-orange-200' };
+      return { key: 'hot', label: '무더운 한여름', badgeClass: 'bg-rose-50 text-rose-800 border-rose-200' };
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-charcoal text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2';
+      toast.innerHTML = `<span class="text-amber-300">✦</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2300);
+    }
+
+    // Check if an item matches any keyword selected in user's My Closet
+    function isItemInMyCloset(role, item) {
+      const selectedIds = state.myCloset[role] || [];
+      if (selectedIds.length === 0) return false;
+      const presets = CLOSET_PRESETS[role] || [];
+      const text = `${item.name} ${item.detail}`.toLowerCase();
+
+      return selectedIds.some(id => {
+        const preset = presets.find(p => p.id === id);
+        if (!preset) return false;
+        return preset.keywords.some(kw => text.includes(kw.toLowerCase()));
+      });
+    }
+
+    function getTotalClosetCount() {
+      return (state.myCloset.outer?.length || 0) +
+             (state.myCloset.top?.length || 0) +
+             (state.myCloset.bottom?.length || 0);
+    }
+
+    // Prioritize items that match current schedule and My Closet
+    function getOrderedPool(bandKey, role) {
+      const rawPool = ITEM_POOLS[bandKey][role] || [];
+      return [...rawPool].sort((a, b) => {
+        const aCloset = isItemInMyCloset(role, a) ? 2 : 0;
+        const bCloset = isItemInMyCloset(role, b) ? 2 : 0;
+        const aSched = a.schedules.includes(state.schedule) ? 1 : 0;
+        const bSched = b.schedules.includes(state.schedule) ? 1 : 0;
+        return (bCloset + bSched) - (aCloset + aSched);
+      });
+    }
+
+    function selectBestMatchingIndices() {
+      const band = getTempBand(state.temp);
+      ['outer', 'top', 'bottom'].forEach(role => {
+        if (!state.locks[role]) {
+          state.indices[role] = 0; // Index 0 is highest priority (Closet + Schedule match)
+        }
+      });
+    }
+
+    function getCurrentOutfit() {
+      const band = getTempBand(state.temp);
+      const outerPool = getOrderedPool(band.key, 'outer');
+      const topPool = getOrderedPool(band.key, 'top');
+      const bottomPool = getOrderedPool(band.key, 'bottom');
+
+      const outer = outerPool[state.indices.outer % outerPool.length];
+      const top = topPool[state.indices.top % topPool.length];
+      const bottom = bottomPool[state.indices.bottom % bottomPool.length];
+
+      const weatherObj = WEATHERS.find(w => w.id === state.weather);
+      const scheduleObj = SCHEDULES.find(s => s.id === state.schedule);
+      const weatherMod = WEATHER_MODIFIERS[state.weather];
+
+      const outerInCloset = isItemInMyCloset('outer', outer);
+      const topInCloset = isItemInMyCloset('top', top);
+      const bottomInCloset = isItemInMyCloset('bottom', bottom);
+      const matchCount = [outerInCloset, topInCloset, bottomInCloset].filter(Boolean).length;
+
+      return {
+        band,
+        weatherObj,
+        scheduleObj,
+        outer,
+        top,
+        bottom,
+        poolsCount: { outer: outerPool.length, top: topPool.length, bottom: bottomPool.length },
+        inCloset: { outer: outerInCloset, top: topInCloset, bottom: bottomInCloset },
+        matchCount,
+        title: `${scheduleObj.name}에 어울리는 ${outer.colorName} & ${top.colorName} 믹스매치`,
+        subtitle: `${weatherMod.prefix}, ${scheduleObj.desc}을 살려주는 균형 잡힌 데일리 조합입니다.`,
+        tip: `${weatherMod.tip} 각 카드의 '대체 추천'을 참고해 옷장 속 비슷한 아이템으로 자유롭게 응용해 보세요.`,
+        accessories: weatherMod.acc
+      };
+    }
+
+    // ==========================================
+    // 4. UI Rendering Functions
+    // ==========================================
+    function renderSelectors() {
+      const weatherGrid = document.getElementById('weather-grid');
+      weatherGrid.innerHTML = WEATHERS.map(w => {
+        const active = state.weather === w.id;
+        return `
+          <button type="button" data-weather="${w.id}"
+            class="weather-btn flex flex-col items-center justify-center py-3 px-1 rounded-2xl border transition-all active:scale-95 ${
+              active
+                ? 'bg-charcoal text-white border-charcoal shadow-sm'
+                : 'bg-cream hover:bg-sand text-charcoal border-oat/80'
+            }">
+            <span class="text-xl mb-1">${w.icon}</span>
+            <span class="text-xs font-semibold">${w.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const scheduleGrid = document.getElementById('schedule-grid');
+      scheduleGrid.innerHTML = SCHEDULES.map(s => {
+        const active = state.schedule === s.id;
+        return `
+          <button type="button" data-schedule="${s.id}"
+            class="schedule-btn text-left p-3 rounded-2xl border transition-all active:scale-95 ${
+              active
+                ? 'bg-charcoal text-white border-charcoal shadow-sm'
+                : 'bg-cream hover:bg-sand text-charcoal border-oat/80'
+            }">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="text-base">${s.icon}</span>
+              <span class="text-xs font-bold truncate">${s.name}</span>
+            </div>
+            <p class="text-[10px] truncate ${active ? 'text-neutral-300' : 'text-slatewarm'}">${s.desc}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderClosetBadges() {
+      const total = getTotalClosetCount();
+      document.getElementById('closet-count-badge').textContent = total;
+      const pill = document.getElementById('closet-active-pill');
+      if (total > 0) {
+        pill.textContent = `${total}개 기본템 등록됨`;
+        pill.className = 'px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-[10px] font-bold text-emerald-800';
+      } else {
+        pill.textContent = '기본템 미선택';
+        pill.className = 'px-2 py-0.5 rounded-full bg-white border border-oat text-[10px] font-semibold text-slatewarm';
+      }
+    }
+
+    function renderLookbook() {
+      const rec = getCurrentOutfit();
+
+      // Temp Badge
+      const badge = document.getElementById('temp-zone-badge');
+      badge.textContent = rec.band.label;
+      badge.className = `text-xs font-medium px-2.5 py-1 rounded-full border ${rec.band.badgeClass}`;
+
+      // Banner Gradient & Summary
+      const moodBanner = document.getElementById('mood-banner');
+      moodBanner.className = `px-6 py-6 sm:px-8 sm:py-7 bg-gradient-to-br ${rec.weatherObj.gradient} border-b border-oat/70 transition-colors duration-500`;
+
+      document.getElementById('summary-weather-icon').textContent = rec.weatherObj.icon;
+      document.getElementById('summary-temp-text').textContent = `${state.temp}°C · ${rec.weatherObj.name}`;
+      document.getElementById('summary-schedule-text').textContent = rec.scheduleObj.name;
+
+      // 3. My Closet Match Badge
+      const matchBadge = document.getElementById('closet-match-badge');
+      const totalCloset = getTotalClosetCount();
+      if (totalCloset === 0) {
+        matchBadge.innerHTML = `<span>🧥 내 옷장 미설정 (설정 시 매칭률 표시)</span>`;
+        matchBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-oat text-xs font-medium text-slatewarm cursor-pointer';
+      } else {
+        matchBadge.innerHTML = `<span>✔ 내 옷장 매칭 ${rec.matchCount}/3</span>`;
+        matchBadge.className = rec.matchCount >= 2
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100/90 border border-emerald-300 text-xs font-bold text-emerald-900'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-300 text-xs font-bold text-amber-900';
+      }
+
+      document.getElementById('look-title').textContent = rec.title;
+      document.getElementById('look-subtitle').textContent = rec.subtitle;
+
+      // Color Swatches
+      const itemsForPalette = [
+        { color: rec.outer.color, name: rec.outer.colorName },
+        { color: rec.top.color, name: rec.top.colorName },
+        { color: rec.bottom.color, name: rec.bottom.colorName }
+      ];
+      document.getElementById('palette-swatches').innerHTML = itemsForPalette.map(p => `
+        <div class="flex items-center gap-1.5 bg-white/85 px-2.5 py-1 rounded-full border border-oat/80">
+          <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: ${p.color};"></span>
+          <span class="text-[11px] font-medium text-charcoal">${p.name}</span>
+        </div>
+      `).join('');
+
+      // 1, 2, 3, 4 Integrated Outfit Cards (Outer, Top, Bottom)
+      const pieces = [
+        {
+          roleKey: 'outer',
+          roleLabel: 'OUTER · 아우터',
+          data: rec.outer,
+          inCloset: rec.inCloset.outer,
+          locked: state.locks.outer,
+          indexInfo: `${(state.indices.outer % rec.poolsCount.outer) + 1}/${rec.poolsCount.outer}`,
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3l4 3-2 5h-2v10H8V11H6L4 6l4-3 2 2h4l2-2z"/></svg>`
+        },
+        {
+          roleKey: 'top',
+          roleLabel: 'TOP · 상의',
+          data: rec.top,
+          inCloset: rec.inCloset.top,
+          locked: state.locks.top,
+          indexInfo: `${(state.indices.top % rec.poolsCount.top) + 1}/${rec.poolsCount.top}`,
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 4l-5 4 2.5 3L8 9.5V20h8V9.5l2.5 1.5L21 8l-5-4a4 4 0 01-8 0z"/></svg>`
+        },
+        {
+          roleKey: 'bottom',
+          roleLabel: 'BOTTOM · 하의',
+          data: rec.bottom,
+          inCloset: rec.inCloset.bottom,
+          locked: state.locks.bottom,
+          indexInfo: `${(state.indices.bottom % rec.poolsCount.bottom) + 1}/${rec.poolsCount.bottom}`,
+          svg: `<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h10l1.5 18h-4.5l-2-10-2 10H5.5L7 3z"/></svg>`
+        }
+      ];
+
+      const grid = document.getElementById('outfit-items-grid');
+      grid.innerHTML = pieces.map(piece => {
+        const query = encodeURIComponent(piece.data.search || piece.data.name);
+        const musinsaUrl = `https://www.musinsa.com/search/musinsa/integration?q=${query}`;
+        const url29cm = `https://search.29cm.co.kr/?keyword=${query}`;
+        const zigzagUrl = `https://zigzag.kr/search?keyword=${query}`;
+        const naverUrl = `https://search.shopping.naver.com/search/all?query=${query}`;
+
+        return `
+          <div data-swap-role="${piece.roleKey}"
+            class="piece-card group cursor-pointer rounded-2xl border transition-all flex flex-col justify-between p-4 ${
+              piece.locked
+                ? 'border-charcoal bg-white ring-2 ring-charcoal/10 shadow-sm'
+                : 'border-oat/90 bg-cream/60 hover:bg-white hover:shadow-md hover:-translate-y-0.5'
+            }">
+            <div>
+              <!-- Top Row: Role & Lock Toggle -->
+              <div class="flex items-center justify-between gap-1 mb-2.5">
+                <span class="text-[10px] font-bold tracking-wider uppercase text-slatewarm">${piece.roleLabel}</span>
+                <button type="button" data-lock-role="${piece.roleKey}" title="이 아이템 고정하기"
+                  class="lock-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ${
+                    piece.locked
+                      ? 'bg-charcoal text-white border-charcoal'
+                      : 'bg-white text-slatewarm border-oat hover:border-charcoal/40 hover:text-charcoal'
+                  }">
+                  <span>${piece.locked ? '🔒 고정됨' : '🔓 고정'}</span>
+                </button>
+              </div>
+
+              <!-- Icon & My Closet Match Pill -->
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-white border border-oat flex items-center justify-center text-charcoal shadow-2xs group-hover:scale-105 transition-transform">
+                  ${piece.svg}
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  ${piece.inCloset
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✔ 내 옷장 보유</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sand text-slatewarm text-[10px] font-medium">옵션 ${piece.indexInfo}</span>`
+                  }
+                  <div class="flex items-center gap-1">
+                    <span class="w-3 h-3 rounded-full border border-black/15" style="background-color: ${piece.data.color};"></span>
+                    <span class="text-[10px] text-slatewarm">${piece.data.colorName}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Item Name & Detail -->
+              <h4 class="text-sm sm:text-base font-bold text-charcoal leading-snug mb-1">${piece.data.name}</h4>
+              <p class="text-xs text-slatewarm leading-relaxed mb-3">${piece.data.detail}</p>
+
+              <!-- 2. Substitute Item Guide Box -->
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200/70 p-2.5 mb-3">
+                <p class="text-[11px] text-amber-950 leading-snug">
+                  <strong class="font-bold text-amber-800">💡 대체 추천:</strong> ${piece.data.substitute}
+                </p>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Swap Trigger & 4. Shopping Search Quick Links -->
+            <div class="pt-2.5 border-t border-oat/70 space-y-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slatewarm font-medium">클릭해서 다른 ${piece.roleKey === 'outer' ? '아우터' : piece.roleKey === 'top' ? '상의' : '하의'} 보기</span>
+                <span class="font-bold text-charcoal group-hover:rotate-180 transition-transform duration-300">↻</span>
+              </div>
+
+              <div class="shopping-links flex flex-wrap items-center gap-1 pt-1" onclick="event.stopPropagation()">
+                <a href="${musinsaUrl}" target="_blank" rel="noopener noreferrer"
+                  class="px-2 py-1 rounded-md bg-neutral-900 hover:bg-neutral-700 text-white text-[10px] font-semibold transition">
+                  무신사 ↗
+                </a>
+                <a href="${url29cm}" target="_blank" rel="noopener noreferrer"
+                  class="px-2 py-1 rounded-md bg-white hover:bg-sand border border-oat text-charcoal text-[10px] font-semibold transition">
+                  29CM ↗
+                </a>
+                <a href="${zigzagUrl}" target="_blank" rel="noopener noreferrer"
+                  class="px-2 py-1 rounded-md bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-800 text-[10px] font-semibold transition">
+                  지그재그 ↗
+                </a>
+                <a href="${naverUrl}" target="_blank" rel="noopener noreferrer"
+                  class="px-2 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] font-semibold transition">
+                  네이버 ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Styling Tips & Accessories
+      document.getElementById('styling-tip-text').textContent = rec.tip;
+      document.getElementById('accessory-tags').innerHTML = rec.accessories.map(acc => `
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white border border-oat text-charcoal">
+          # ${acc}
+        </span>
+      `).join('');
+    }
+
+    function renderClosetModal() {
+      const container = document.getElementById('closet-options-container');
+      const sections = [
+        { role: 'outer', title: '아우터 (Outer)', items: CLOSET_PRESETS.outer },
+        { role: 'top', title: '상의 (Top)', items: CLOSET_PRESETS.top },
+        { role: 'bottom', title: '하의 (Bottom)', items: CLOSET_PRESETS.bottom }
+      ];
+
+      container.innerHTML = sections.map(sec => `
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slatewarm mb-2.5">${sec.title}</h4>
+          <div class="flex flex-wrap gap-2">
+            ${sec.items.map(item => {
+              const selected = (state.myCloset[sec.role] || []).includes(item.id);
+              return `
+                <button type="button" data-closet-role="${sec.role}" data-closet-id="${item.id}"
+                  class="closet-chip px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 ${
+                    selected
+                      ? 'bg-charcoal text-white border-charcoal shadow-2xs'
+                      : 'bg-white hover:bg-sand text-charcoal border-oat'
+                  }">
+                  ${selected ? '✔ ' : '+ '}${item.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSavedLooks() {
+      const badge = document.getElementById('saved-count-badge');
+      badge.textContent = state.savedLooks.length;
+
+      const listEl = document.getElementById('saved-list');
+      if (state.savedLooks.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-16 px-4">
+            <div class="w-12 h-12 rounded-full bg-sand mx-auto flex items-center justify-center text-xl mb-3">🧥</div>
+            <p class="text-sm font-semibold text-charcoal">아직 저장된 룩이 없어요</p>
+            <p class="text-xs text-slatewarm mt-1">마음에 드는 코디에서 '오늘의 룩 저장하기'를 눌러보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.savedLooks.map((item, idx) => `
+        <div class="bg-white rounded-2xl border border-oat p-4 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sand text-charcoal">
+              ${item.weatherIcon} ${item.temp}°C · ${item.scheduleName}
+            </span>
+            <button type="button" data-delete-idx="${idx}" class="delete-saved-btn text-xs text-slatewarm hover:text-rose-600 transition px-1.5 py-0.5">
+              삭제
+            </button>
+          </div>
+          <h4 class="text-sm font-bold text-charcoal">${item.title}</h4>
+          <ul class="text-xs text-slatewarm space-y-1 bg-cream rounded-xl p-3 border border-oat/60">
+            <li><strong class="text-charcoal">아우터:</strong> ${item.outer}</li>
+            <li><strong class="text-charcoal">상의:</strong> ${item.top}</li>
+            <li><strong class="text-charcoal">하의:</strong> ${item.bottom}</li>
+          </ul>
+          <div class="flex justify-end">
+            <button type="button" data-apply-idx="${idx}" class="apply-saved-btn text-xs font-semibold text-charcoal underline underline-offset-4 hover:text-amber-700">
+              이 조합 불러오기 →
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 5. Event Listeners & Initialization
+    // ==========================================
+    function syncTempInputs(val) {
+      const clamped = Math.max(-15, Math.min(38, Number(val) || 0));
+      state.temp = clamped;
+      document.getElementById('temp-slider').value = clamped;
+      document.getElementById('temp-number').value = clamped;
+      selectBestMatchingIndices();
+      renderLookbook();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      document.getElementById('header-date').textContent =
+        `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+      selectBestMatchingIndices();
+      renderSelectors();
+      renderClosetBadges();
+      renderLookbook();
+      renderSavedLooks();
+
+      // Temperature Controls
+      document.getElementById('temp-slider').addEventListener('input', (e) => syncTempInputs(e.target.value));
+      document.getElementById('temp-number').addEventListener('change', (e) => syncTempInputs(e.target.value));
+      document.getElementById('temp-dec').addEventListener('click', () => syncTempInputs(state.temp - 1));
+      document.getElementById('temp-inc').addEventListener('click', () => syncTempInputs(state.temp + 1));
+
+      // Weather Selection
+      document.getElementById('weather-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.weather-btn');
+        if (!btn) return;
+        state.weather = btn.dataset.weather;
+        renderSelectors();
+        renderLookbook();
+      });
+
+      // Schedule Selection
+      document.getElementById('schedule-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.schedule-btn');
+        if (!btn) return;
+        state.schedule = btn.dataset.schedule;
+        selectBestMatchingIndices();
+        renderSelectors();
+        renderLookbook();
+      });
+
+      // 1. Individual Mix & Match Swap & Lock Handlers
+      document.getElementById('outfit-items-grid').addEventListener('click', (e) => {
+        // Check Lock button click first
+        const lockBtn = e.target.closest('.lock-btn');
+        if (lockBtn) {
+          e.stopPropagation();
+          const role = lockBtn.dataset.lockRole;
+          state.locks[role] = !state.locks[role];
+          renderLookbook();
+          const roleName = role === 'outer' ? '아우터' : role === 'top' ? '상의' : '하의';
+          showToast(state.locks[role] ? `${roleName} 아이템을 고정했어요 🔒` : `${roleName} 고정을 해제했어요 🔓`);
+          return;
+        }
+
+        // Check Card click for individual swap
+        const card = e.target.closest('.piece-card');
+        if (card) {
+          const role = card.dataset.swapRole;
+          if (state.locks[role]) {
+            showToast('고정된 아이템이에요. 고정을 해제하면 바꿀 수 있어요!');
+            return;
+          }
+          state.indices[role] += 1;
+          renderLookbook();
+          const roleName = role === 'outer' ? '아우터' : role === 'top' ? '상의' : '하의';
+          showToast(`새로운 ${roleName} 아이템으로 교체했어요!`);
+        }
+      });
+
+      // Shuffle all unlocked items
+      document.getElementById('shuffle-btn').addEventListener('click', () => {
+        let swappedCount = 0;
+        ['outer', 'top', 'bottom'].forEach(role => {
+          if (!state.locks[role]) {
+            state.indices[role] += 1;
+            swappedCount += 1;
+          }
+        });
+        if (swappedCount === 0) {
+          showToast('모든 부위가 고정되어 있어요! 일부 고정을 해제해 보세요.');
+          return;
+        }
+        renderLookbook();
+        showToast('고정되지 않은 부위를 새로운 조합으로 바꿨어요!');
+      });
+
+      // 3. My Closet Modal Controls
+      const closetModal = document.getElementById('closet-modal');
+      const openCloset = () => {
+        renderClosetModal();
+        closetModal.classList.remove('hidden');
+      };
+      document.getElementById('open-closet-btn').addEventListener('click', openCloset);
+      document.getElementById('inline-closet-btn').addEventListener('click', openCloset);
+      document.getElementById('closet-match-badge').addEventListener('click', openCloset);
+      document.getElementById('close-closet-btn').addEventListener('click', () => closetModal.classList.add('hidden'));
+      document.getElementById('closet-backdrop').addEventListener('click', () => closetModal.classList.add('hidden'));
+
+      document.getElementById('closet-options-container').addEventListener('click', (e) => {
+        const chip = e.target.closest('.closet-chip');
+        if (!chip) return;
+        const role = chip.dataset.closetRole;
+        const id = chip.dataset.closetId;
+        const list = state.myCloset[role] || [];
+        const idx = list.indexOf(id);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(id);
+        state.myCloset[role] = list;
+        renderClosetModal();
+      });
+
+      document.getElementById('reset-closet-btn').addEventListener('click', () => {
+        state.myCloset = { outer: [], top: [], bottom: [] };
+        renderClosetModal();
+      });
+
+      document.getElementById('apply-closet-btn').addEventListener('click', () => {
+        try {
+          localStorage.setItem('oneul_malgeum_closet_v2', JSON.stringify(state.myCloset));
+        } catch (err) {}
+        selectBestMatchingIndices();
+        renderClosetBadges();
+        renderLookbook();
+        closetModal.classList.add('hidden');
+        showToast('내 옷장 기본템을 반영해 맞춤 코디를 추천했어요!');
+      });
+
+      // Save Today's Look
+      document.getElementById('save-look-btn').addEventListener('click', () => {
+        const rec = getCurrentOutfit();
+        const newEntry = {
+          temp: state.temp,
+          weather: state.weather,
+          weatherIcon: rec.weatherObj.icon,
+          schedule: state.schedule,
+          scheduleName: rec.scheduleObj.name,
+          indices: { ...state.indices },
+          title: rec.title,
+          outer: rec.outer.name,
+          top: rec.top.name,
+          bottom: rec.bottom.name
+        };
+
+        state.savedLooks.unshift(newEntry);
+        if (state.savedLooks.length > 20) state.savedLooks.pop();
+        try {
+          localStorage.setItem('oneul_malgeum_looks_v2', JSON.stringify(state.savedLooks));
+        } catch (err) {}
+
+        renderSavedLooks();
+        showToast('오늘의 룩이 저장되었습니다!');
+      });
+
+      // Saved Modal Controls
+      const savedModal = document.getElementById('saved-modal');
+      document.getElementById('open-saved-btn').addEventListener('click', () => savedModal.classList.remove('hidden'));
+      document.getElementById('close-saved-btn').addEventListener('click', () => savedModal.classList.add('hidden'));
+      document.getElementById('saved-backdrop').addEventListener('click', () => savedModal.classList.add('hidden'));
+
+      document.getElementById('saved-list').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.delete-saved-btn');
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.deleteIdx);
+          state.savedLooks.splice(idx, 1);
+          try {
+            localStorage.setItem('oneul_malgeum_looks_v2', JSON.stringify(state.savedLooks));
+          } catch (err) {}
+          renderSavedLooks();
+          showToast('저장된 룩을 삭제했습니다.');
+          return;
+        }
+
+        const applyBtn = e.target.closest('.apply-saved-btn');
+        if (applyBtn) {
+          const idx = Number(applyBtn.dataset.applyIdx);
+          const item = state.savedLooks[idx];
+          if (item) {
+            state.temp = item.temp;
+            state.weather = item.weather;
+            state.schedule = item.schedule;
+            if (item.indices) state.indices = { ...item.indices };
+            document.getElementById('temp-slider').value = item.temp;
+            document.getElementById('temp-number').value = item.temp;
+            renderSelectors();
+            renderLookbook();
+            savedModal.classList.add('hidden');
+            showToast('저장된 코디 조합을 불러왔습니다.');
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
